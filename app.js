@@ -64,7 +64,7 @@
       const shrink = ease(seg(p, .80, .98));
       draw(f, false, +shrink.toFixed(3));
       const portrait = innerWidth < innerHeight * .9;
-      const sx = portrait ? 50 : 64, sy = portrait ? 33 : 50;
+      const sx = portrait ? 50 : 64, sy = portrait ? 29 : 50;
       const cx = sx + (50 - sx) * open, cy = sy + (50 - sy) * open;
       lens.style.left = cx + '%'; lens.style.top = cy + '%';
       let clip;
@@ -90,11 +90,11 @@
 
   /* REELS */
   const REELS = [
-    { v: 'r3', t: 'Fogão Gaucho', s: 'Brazilian steakhouse · Vacaville', feature: true },
+    { v: 'r3', t: 'Fogão Gaúcho', s: 'Brazilian steakhouse · Vacaville', feature: true },
     { v: 'r8', t: 'Omni San Francisco', s: 'The stay · Hotel' },
     { v: 'r1', t: 'Mäksē', s: 'Bananas Foster · Tableside' },
     { v: 'r2', t: 'Hilton Garden Inn', s: 'Hotel · Fairfield' },
-    { v: 'r6', t: 'Fogão Gaucho', s: 'Rodizio night · Steakhouse' },
+    { v: 'r6', t: 'Fogão Gaúcho', s: 'Rodizio night · Steakhouse' },
     { v: 'r5', t: 'Omni San Francisco', s: 'Holiday season · Hotel' },
     { v: 'r7', t: 'Omni San Francisco', s: 'In-room dining' },
     { v: 'r9', t: 'Omni San Francisco', s: 'Grand interiors' },
