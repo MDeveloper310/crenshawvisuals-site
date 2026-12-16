@@ -69,7 +69,7 @@ h3{font-size:1.05rem;font-weight:600;letter-spacing:.01em}
 .sc-video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity .45s ease}
 .sc-video.on{opacity:1}
 .sc-card-shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.85));opacity:var(--cap,1)}
-.sc-caption{position:absolute;left:20px;right:20px;bottom:max(22px,env(safe-area-inset-bottom));z-index:4;text-align:center;pointer-events:none;opacity:var(--cap,1);text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.sc-bottom{position:absolute;left:76px;right:20px;bottom:max(18px,env(safe-area-inset-bottom));z-index:4;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}.sc-caption{text-align:center;pointer-events:none;opacity:var(--cap,1);text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .sc-caption b{display:none}.sc-caption span{display:inline-block;background:rgba(10,9,8,.6);border:1px solid var(--line);border-radius:999px;padding:6px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:var(--sans);font-weight:400;text-transform:uppercase;font-size:1.15rem;letter-spacing:.02em;line-height:1.05}
 .sc-caption span{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#cfc7bc}
 .sc-dots{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:8px;opacity:var(--dots,1)}
@@ -242,7 +242,7 @@ main:focus{outline:none}
 .about-toggle{right:12px;bottom:12px}
 .book{position:relative}
 .book-toggle{right:clamp(16px,4vw,40px);top:24px}
-.sc-toggle{left:14px;bottom:max(20px,env(safe-area-inset-bottom))}
+
 .reels-tools{display:flex;justify-content:flex-end;margin:-10px 0 18px}
 .reels-toggle{position:static}
 .form .field{display:grid;gap:6px;align-content:start}
@@ -338,3 +338,6 @@ html.a11y-light .chip span{background:#fff;color:#1a1613;border-color:rgba(26,22
 html.a11y-light .chip input:checked+span{background:#7a5410;color:#fff;border-color:#7a5410}
 
 .foot{padding-bottom:96px}
+
+.sc-toggle{position:static;flex:none}
+.sc-caption .vid-toggle{pointer-events:auto}
