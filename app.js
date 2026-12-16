@@ -32,7 +32,7 @@
   } else {
     const canvas = $('.hero-canvas'), ctx = canvas.getContext('2d');
     const imgs = new Array(FRAMES); let loaded = 0, current = -1;
-    const load = i => new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { imgs[i] = im; loaded++; res(); }; im.onerror = res; im.src = src(i); });
+    const load = (i, tries = 2) => new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { imgs[i] = im; loaded++; res(); }; im.onerror = () => tries > 0 ? setTimeout(() => load(i, tries - 1).then(res), 700) : res(); im.src = src(i); });
     // first frame now, then keyframes, then the rest
     load(0).then(() => { draw(0, true, 0); const order = []; for (let s = 8; s >= 1; s = s >> 1) for (let i = 0; i < FRAMES; i += s) if (!order.includes(i)) order.push(i); let k = 0; const next = () => { if (k >= order.length) return; const batch = order.slice(k, k + 6); k += 6; Promise.all(batch.map(load)).then(() => { tick(); next(); }); }; next(); });
     const size = () => { const d = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * d; canvas.height = innerHeight * d; current = -1; tick(); };
