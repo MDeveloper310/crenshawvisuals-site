@@ -23,8 +23,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="media/seq/f001.jpg">
+<link rel="preload" as="image" href="media/hero/hero-phone.jpg" media="(max-width: 899px)">
+<link rel="preload" as="image" href="media/hero/hero-desktop.jpg" media="(min-width: 900px)">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="a11y.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -56,47 +58,63 @@
 <div class="grain" aria-hidden="true"></div>
 
 <header class="nav" id="top">
-  <a class="brand" href="#top" aria-label="Crenshaw Visuals home">
-    <span class="brand-mark">CV</span><span class="brand-word">Crenshaw Visuals</span>
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">CV</span><span class="brand-word">Crenshaw Visuals</span>
   </a>
   <nav class="nav-links" aria-label="Primary">
-    <a href="#work">Work</a><a href="#for">Who it's for</a><a href="#process">Process</a><a href="#packages">Packages</a><a href="#faq">FAQ</a>
+    <a href="#work">Work</a><a href="#for">Who it's for</a><a href="#process">Process</a><a href="#packages">Packages</a><a href="#talent">Talent</a><a href="#webdesign">Websites</a><a href="#faq">FAQ</a>
   </nav>
   <a class="btn btn-sm" href="#book">Book a Reel</a>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
-<!-- HERO: scroll-driven "through the lens" sequence -->
+<!-- HERO: full-bleed cinematic montage -->
 <section class="hero" id="hero" aria-label="Crenshaw Visuals, cinematic Reels">
-  <div class="hero-stage">
-    <canvas class="hero-canvas" aria-hidden="true"></canvas>
-    <img class="hero-fallback" src="media/seq/f001.jpg" alt="Low-lit dining room at Fogão Gaúcho, filmed by Crenshaw Visuals">
-    <div class="lens" aria-hidden="true">
-      <div class="lens-ring r1"></div><div class="lens-ring r2"></div><div class="lens-ring r3"></div>
-      <div class="lens-text">CRENSHAW VISUALS · CINEMA 24mm · f/1.4 · EST. 2017 ·</div>
+  <video class="hero-video" muted loop playsinline autoplay preload="auto" poster="media/hero/hero-phone.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <p id="hero-desc" class="sr-only">Background montage of real Crenshaw Visuals footage: Mäksē bananas Foster flambé flames, Fogão Gaúcho carving and its lit sign, and Omni San Francisco interiors. No sound.</p>
+  <button class="vid-toggle hero-toggle" type="button" aria-label="Pause background video" data-state="playing"><span class="ic" aria-hidden="true"></span><span class="vt-text" aria-hidden="true">Pause</span></button>
+  <div class="hero-copy">
+    <p class="eyebrow">Cinematic Reels · Solano · Napa · East Bay · Sacramento</p>
+    <h1><span>Reels that</span><span>fill the room.</span></h1>
+    <p class="lede">We film independent restaurants, wineries, hotels and premium local businesses so the scroll turns into a reservation.</p>
+    <div class="cta-row">
+      <a class="btn" href="#book">Book a Starter Reel · from $650</a>
+      <a class="btn btn-ghost" href="#work">Watch the work</a>
     </div>
-    <div class="hero-vignette" aria-hidden="true"></div>
+    <p class="scroll-cue" aria-hidden="true"><span></span>Scroll to see the work</p>
+  </div>
+</section>
 
-    <div class="hero-copy chapter c0">
-      <p class="eyebrow">Cinematic Reels · Solano · Napa · East Bay · Sacramento</p>
-      <h1><span>Reels that</span><span>fill the room.</span></h1>
-      <p class="lede">We film independent restaurants, wineries, hotels and premium local businesses so the scroll turns into a reservation.</p>
-      <div class="cta-row">
-        <a class="btn" href="#book">Book a Starter Reel · from $650</a>
-        <a class="btn btn-ghost" href="#work">Watch the work</a>
-      </div>
-      <p class="scroll-cue" aria-hidden="true"><span></span>Scroll to step through the lens</p>
+<!-- SHOWCASE: scroll-driven Reel card that grows to full screen -->
+<section class="showcase" id="showcase" aria-label="Clients on camera">
+  <div class="showcase-stage">
+    <div class="sc-names" aria-hidden="true">
+      <div class="sc-name" data-i="0"><span>Omni</span><span>San Francisco</span></div>
+      <div class="sc-name" data-i="1"><span>Hilton</span><span>Garden Inn</span></div>
+      <div class="sc-name" data-i="2"><span>Fogão</span><span>Gaúcho</span></div>
+      <div class="sc-name" data-i="3"><span>Mäksē</span></div>
     </div>
-
-    <div class="chapter c1" aria-hidden="true"><p class="kicker">01 · The hook</p><h2>One second to<br><em>stop the thumb.</em></h2></div>
-    <div class="chapter c2" aria-hidden="true"><p class="kicker">02 · The craft</p><h2>Light. Motion.<br><em>Sound. Story.</em></h2></div>
-    <div class="chapter c3" aria-hidden="true"><p class="kicker">03 · The result</p><h2>Built to book<br><em>the table.</em></h2><p class="small">Fogão Gaúcho · Vacaville</p></div>
-
-    <div class="hero-hud" aria-hidden="true">
-      <span class="rec"><i></i>REC</span><span class="tc">00:00:00:00</span><span class="hud-r">4K · 24 FPS · 9:16</span>
+    <div class="sc-card">
+      <video class="sc-video" data-i="0" muted loop playsinline preload="none" poster="media/hero/sc-omni.jpg" data-src="media/reels/r9.mp4" data-t="4.6" aria-label="Omni San Francisco Reel"></video>
+      <video class="sc-video" data-i="1" muted loop playsinline preload="none" poster="media/hero/sc-hilton.jpg" data-src="media/reels/r2.mp4" data-t="22.6" aria-label="Hilton Garden Inn Reel"></video>
+      <video class="sc-video" data-i="2" muted loop playsinline preload="none" poster="media/hero/sc-fogao.jpg" data-src="media/reels/r3.mp4" data-t="5.3" aria-label="Fogão Gaúcho Reel"></video>
+      <video class="sc-video" data-i="3" muted loop playsinline preload="none" poster="media/posters/r1.jpg" data-src="media/reels/r1.mp4" aria-label="Mäksē bananas Foster Reel"></video>
+      <div class="sc-card-shade" aria-hidden="true"></div>
     </div>
-    <div class="hero-progress" aria-hidden="true"><span></span></div>
+    <p class="sc-caption" aria-live="polite"><b>Omni San Francisco</b><span>The stay · Hotel</span></p>
+    <button class="vid-toggle sc-toggle" type="button" aria-label="Pause Reel preview" data-state="playing"><span class="ic" aria-hidden="true"></span><span class="vt-text" aria-hidden="true">Pause</span></button>
+    <div class="sc-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="sc-grid">
+    <p class="eyebrow">Clients on camera</p>
+    <div class="sc-grid-items">
+      <figure><img src="media/hero/sc-omni.jpg" alt="Omni San Francisco Reel" loading="lazy"><figcaption>Omni San Francisco</figcaption></figure>
+      <figure><img src="media/hero/sc-hilton.jpg" alt="Hilton Garden Inn Reel" loading="lazy"><figcaption>Hilton Garden Inn</figcaption></figure>
+      <figure><img src="media/hero/sc-fogao.jpg" alt="Fogão Gaúcho Reel" loading="lazy"><figcaption>Fogão Gaúcho</figcaption></figure>
+      <figure><img src="media/posters/r1.jpg" alt="Mäksē bananas Foster Reel" loading="lazy"><figcaption>Mäksē</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -104,20 +122,8 @@
 <section class="proof" aria-label="Clients">
   <p class="proof-label">Trusted on camera by</p>
   <div class="marquee"><div class="marquee-track">
-    <img src="media/omni-white.png" alt="Omni San Francisco Hotel" class="logo-omni" width="220" height="60">
-    <span class="wm wm-hilton">Hilton Garden Inn</span>
-    <span class="wm wm-fogao">Fogão Gaúcho</span>
-    <span class="wm wm-makse">Mäksē</span>
-    <span class="wm">Valentina's</span>
-    <span class="wm">Gusto al Gusto</span>
-    <span class="wm">Mrs. Ramen</span>
-    <img src="media/omni-white.png" alt="" aria-hidden="true" class="logo-omni" width="220" height="60">
-    <span class="wm wm-hilton" aria-hidden="true">Hilton Garden Inn</span>
-    <span class="wm wm-fogao" aria-hidden="true">Fogão Gaúcho</span>
-    <span class="wm wm-makse" aria-hidden="true">Mäksē</span>
-    <span class="wm" aria-hidden="true">Valentina's</span>
-    <span class="wm" aria-hidden="true">Gusto al Gusto</span>
-    <span class="wm" aria-hidden="true">Mrs. Ramen</span>
+    <span class="wm wm-omni">Omni San Francisco</span><span class="wm wm-hilton">Hilton Garden Inn</span><span class="wm wm-fogao">Fogão Gaúcho</span><span class="wm wm-makse">Mäksē</span>
+    <span class="wm wm-omni" aria-hidden="true">Omni San Francisco</span><span class="wm wm-hilton" aria-hidden="true">Hilton Garden Inn</span><span class="wm wm-fogao" aria-hidden="true">Fogão Gaúcho</span><span class="wm wm-makse" aria-hidden="true">Mäksē</span>
   </div></div>
   <div class="stats">
     <div><b data-count="2004">2004</b><span>Behind the camera since</span></div>
@@ -134,7 +140,8 @@
     <h2>Real rooms. Real plates.<br><em>Real guests walking in.</em></h2>
     <p class="sub">Every frame below is our own footage. No stock, no AI plates. Tap any Reel to watch it with sound.</p>
   </div>
-  <div class="reels" id="reels"></div>
+  <div class="reels-tools"><button class="vid-toggle reels-toggle" type="button" aria-label="Pause previews of all Reels" data-state="playing"><span class="ic" aria-hidden="true"></span><span class="vt-text" aria-hidden="true">Pause previews</span></button></div>
+    <div class="reels" id="reels"></div>
 </section>
 
 <!-- WHO -->
@@ -158,13 +165,12 @@
 <section class="process" id="process">
   <div class="section-head">
     <p class="eyebrow">How it works</p>
-    <h2>Deposit to delivery<br><em>in about two weeks.</em></h2>
+    <h2>Three steps<br><em>to your Reel.</em></h2>
   </div>
   <ol class="steps">
-    <li><span class="n">01</span><div><h3>Inquire</h3><p>Email or DM us your business, your goal and the dates that work. We reply with the right package.</p></div></li>
-    <li><span class="n">02</span><div><h3>Lock the date</h3><p>A simple agreement and a 50% deposit hold your shoot. We film within 10 days.</p></div></li>
-    <li><span class="n">03</span><div><h3>Shoot day</h3><p>About two hours, before service. We direct everything: light, angles, the hero moments. You run your business.</p></div></li>
-    <li><span class="n">04</span><div><h3>Delivery</h3><p>First cut in 3 business days, final in 5. Posted as an Instagram collab with @crenshawvisuals for extra reach.</p></div></li>
+    <li><span class="n">01</span><div><h3>Inquire</h3><p>Tell us what you are looking for, your city and your timeline using the inquiry form, or DM @crenshawvisuals.</p></div></li>
+    <li><span class="n">02</span><div><h3>Plan</h3><p>We reply with the right package and a plan for your shoot. A simple agreement and a 50% deposit lock your date.</p></div></li>
+    <li><span class="n">03</span><div><h3>Shoot and deliver</h3><p>We direct the shoot, then edit, color grade and deliver your content, posted as an Instagram collab with @crenshawvisuals.</p></div></li>
   </ol>
 </section>
 
@@ -208,10 +214,85 @@
   <p class="terms">50% deposit locks your date, balance on delivery. Simple agreement first.</p>
 </section>
 
+
+<!-- TALENT MANAGEMENT -->
+<section class="talent" id="talent" aria-labelledby="talent-title">
+  <div class="section-head">
+    <p class="eyebrow">Talent Management</p>
+    <h2 id="talent-title">We also manage<br><em>talent.</em></h2>
+    <p class="sub">Crenshaw Visuals Management represents on-camera talent for hotel, dining and lifestyle shoots. One team handles the talent, the shoot and the final Reel.</p>
+  </div>
+  <article class="talent-card">
+    <div class="talent-media">
+      <video muted loop playsinline preload="none" poster="media/talent/maria.jpg" data-src="media/talent/maria.mp4" aria-label="Maria Marron at night, filmed by Crenshaw Visuals, no sound"></video>
+      <button class="vid-toggle talent-toggle" type="button" aria-label="Pause Maria Marron video" data-state="playing"><span class="ic" aria-hidden="true"></span><span class="vt-text" aria-hidden="true">Pause</span></button>
+    </div>
+    <div class="talent-info">
+      <p class="talent-tag">Managed Talent</p>
+      <h3 class="talent-name">Maria Marron</h3>
+      <p class="talent-line">Glam lifestyle talent for hotel stays, dining nights and San Francisco evenings, represented by Crenshaw Visuals Management.</p>
+      <div class="talent-work">
+        <p class="talent-sub" id="talent-featured">Featured in</p>
+        <ul class="talent-list" aria-labelledby="talent-featured">
+          <li><a href="https://mariamarron.com/brand-work.html" target="_blank" rel="noopener">Hilton <span>Hotel stay, stills and Reel</span></a></li>
+          <li><a href="https://mariamarron.com/brand-work.html" target="_blank" rel="noopener">Omni <span>Hotel content, on camera</span></a></li>
+          <li><a href="https://mariamarron.com/brand-work.html" target="_blank" rel="noopener">Fogão Gaúcho <span>Dining, stills and Reels</span></a></li>
+        </ul>
+        <p class="talent-sub" id="talent-work-h">Work</p>
+        <ul class="talent-list" aria-labelledby="talent-work-h">
+          <li><a href="https://mariamarron.com/work.html" target="_blank" rel="noopener">Hilton Garden Inn <span>Hotel-stay feature</span></a></li>
+          <li><a href="https://mariamarron.com/work.html" target="_blank" rel="noopener">Fogão Gaúcho <span>Dining night</span></a></li>
+          <li><a href="https://mariamarron.com/work.html" target="_blank" rel="noopener">Sushi Tsunami <span>Dining feature</span></a></li>
+          <li><a href="https://mariamarron.com/work.html" target="_blank" rel="noopener">Billy Roy's <span>Dining feature</span></a></li>
+          <li><a href="https://mariamarron.com/work.html" target="_blank" rel="noopener">Gusto al Gusto <span>Location look</span></a></li>
+          <li><a href="https://mariamarron.com/work.html" target="_blank" rel="noopener">Mrs. Ramen <span>Dining feature</span></a></li>
+          <li><a href="https://mariamarron.com/work.html" target="_blank" rel="noopener">Frymazing <span>Lifestyle and drinks</span></a></li>
+        </ul>
+      </div>
+      <div class="talent-cta">
+        <a class="btn" href="https://mariamarron.com" target="_blank" rel="noopener">Visit mariamarron.com</a>
+        <a class="btn btn-ghost" href="#book" data-pkg="Talent booking">Booking inquiries</a>
+      </div>
+      <ul class="talent-social" aria-label="Maria Marron links">
+        <li><a href="https://www.instagram.com/velvetfyxx/" target="_blank" rel="noopener">Instagram @velvetfyxx</a></li>
+        <li><a href="https://www.tiktok.com/@velvetfyxx" target="_blank" rel="noopener">TikTok @velvetfyxx</a></li>
+        <li><a href="https://linktr.ee/Velvetfyxx" target="_blank" rel="noopener">Linktree</a></li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+
+<!-- WEBSITE DESIGN -->
+<section class="webdesign" id="webdesign" aria-labelledby="webdesign-title">
+  <div class="section-head">
+    <p class="eyebrow">Website Design</p>
+    <h2 id="webdesign-title">We also build<br><em>premium websites.</em></h2>
+    <p class="sub">Crenshaw Visuals designs cinematic websites for personal brands and businesses, built around your own footage and made to turn visitors into inquiries.</p>
+  </div>
+  <div class="web-grid">
+    <article class="web-card" aria-labelledby="web-maria-name">
+      <div class="web-shots">
+        <img class="web-desktop" src="media/web/maria-desktop.jpg" width="1440" height="900" loading="lazy" alt="mariamarron.com homepage on desktop: dark editorial layout with the name Maria Marron in large serif type beside a night photo under string lights">
+        <img class="web-phone" src="media/web/maria-phone.jpg" width="780" height="1688" loading="lazy" alt="mariamarron.com homepage on a phone: full-screen night photo with the name Maria Marron and a Work With Me button">
+      </div>
+      <div class="web-meta">
+        <h3 id="web-maria-name">Maria Marron</h3>
+        <p>Personal brand and portfolio site for lifestyle creator Maria Marron, with her portfolio, brand work, services and media kit.</p>
+        <a class="btn btn-ghost" href="https://mariamarron.com" target="_blank" rel="noopener" aria-label="View live site: mariamarron.com (opens in a new tab)">View live site</a>
+      </div>
+    </article>
+  </div>
+  <div class="web-cta">
+    <a class="btn" href="#book" data-pkg="Website design">Inquire about website design</a>
+  </div>
+</section>
+
 <!-- ABOUT -->
 <section class="about" id="about">
   <div class="about-media">
-    <video muted playsinline loop preload="none" poster="media/posters/r3.jpg" data-src="media/reels/r3.mp4" aria-label="Fogão Gaúcho Reel"></video>
+    <video muted playsinline loop preload="none" poster="media/posters/r3.jpg" data-src="media/reels/r3.mp4" aria-label="Fogão Gaúcho Reel, no sound"></video>
+    <button class="vid-toggle about-toggle" type="button" aria-label="Pause Fogão Gaúcho video" data-state="playing"><span class="ic" aria-hidden="true"></span><span class="vt-text" aria-hidden="true">Pause</span></button>
   </div>
   <div class="about-copy">
     <p class="eyebrow">The director</p>
@@ -226,37 +307,89 @@
 <section class="faq" id="faq">
   <div class="section-head"><p class="eyebrow">FAQ</p><h2>Straight answers.</h2></div>
   <div class="faq-list">
-    <details><summary>How fast do I get my Reel?</summary><p>We shoot within 10 days of your deposit. You see a first cut 3 business days after the shoot and get the final within 5 business days.</p></details>
-    <details><summary>Do I need to plan anything?</summary><p>No. We build the shot list around your signature dishes, rooms and moments, and direct the shoot. You just pick a time, usually about two hours before service.</p></details>
+    <details><summary>What is the turnaround?</summary><p>Turnaround is confirmed in your plan. We shoot within 10 days of your deposit, share a first cut 3 business days after the shoot and deliver the final within 5 business days.</p></details>
+    <details><summary>How do I book?</summary><p>A simple agreement first, then a 50% deposit to book your date. The balance is due on delivery.</p></details>
+    <details><summary>What is included?</summary><p>The Starter Reel includes 1 cinematic Reel and 8 to 10 edited stills from an about 2-hour weekday shoot, posted as a collab with @crenshawvisuals. Monthly plans and hotel packages are listed under Packages.</p></details>
     <details><summary>Can you make a sample for us first?</summary><p>Our portfolio is the sample. Every Reel on this page is real client work, so you know exactly what you are getting before you book.</p></details>
-    <details><summary>Do you guarantee views or bookings?</summary><p>Nobody honest can. What we do guarantee is the craft and the timeline. We also share views, reach, saves and profile visits at day 14 and day 30 so you can see what the Reel is doing.</p></details>
     <details><summary>Where do you work?</summary><p>Solano County, Napa, Davis, the East Bay suburbs from Walnut Creek to Livermore, and Greater Sacramento including Roseville, Folsom, El Dorado Hills and Elk Grove.</p></details>
-    <details><summary>How do payments work?</summary><p>A simple agreement first, then a 50% deposit to lock your date. The balance is due on delivery.</p></details>
   </div>
 </section>
 
 <!-- BOOK -->
 <section class="book" id="book">
   <div class="book-bg" aria-hidden="true"><video muted playsinline loop autoplay preload="none" poster="media/posters/r9.jpg" data-src="media/reels/r9.mp4"></video></div>
+  <button class="vid-toggle book-toggle" type="button" aria-label="Pause background video" data-state="playing"><span class="ic" aria-hidden="true"></span><span class="vt-text" aria-hidden="true">Pause</span></button>
   <div class="book-inner">
     <p class="eyebrow">Book your shoot</p>
     <h2>Your room deserves<br><em>a better Reel.</em></h2>
     <p class="sub">Tell us about your business. We reply within one business day with the right package and open dates.</p>
-    <form class="form" id="inquiry" novalidate>
+    <form class="form" id="inquiry" action="https://formsubmit.co/crenshawvisuals@gmail.com" method="POST" enctype="multipart/form-data" novalidate aria-describedby="form-req">
+      <input type="hidden" name="_subject" value="New Crenshaw Visuals inquiry">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="true">
+      <input type="hidden" name="_next" value="https://mdeveloper310.github.io/crenshawvisuals-site/thanks.html">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="budget_flag" id="budget_flag" value="">
+      <input type="hidden" name="service_area" id="service_area" value="">
+      <p class="form-req" id="form-req">Fields marked * are required.</p>
+      <div class="form-errors" id="form-errors" role="alert" tabindex="-1" hidden></div>
+
+      <fieldset class="chips-fs">
+        <legend>What are you looking for?</legend>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="looking_for" value="Reels" data-chip="reels"><span>Reels</span></label>
+          <label class="chip"><input type="checkbox" name="looking_for" value="Photos" data-chip="photos"><span>Photos</span></label>
+          <label class="chip"><input type="checkbox" name="looking_for" value="Website" data-chip="website"><span>Website</span></label>
+          <label class="chip"><input type="checkbox" name="looking_for" value="Talent booking" data-chip="talent"><span>Talent booking</span></label>
+        </div>
+      </fieldset>
+
+      <div class="qty" id="qty-reels" hidden>
+        <div class="range-head"><label for="r-reels">How many Reels?</label><output id="o-reels" for="r-reels">3 to 4</output></div>
+        <input type="range" id="r-reels" name="reels_quantity" min="0" max="4" step="1" value="1" aria-valuetext="3 to 4 Reels">
+        <div class="ticks" aria-hidden="true"><span>1-2</span><span>3-4</span><span>5-6</span><span>7-8</span><span>8+</span></div>
+      </div>
+      <div class="qty" id="qty-photos" hidden>
+        <div class="range-head"><label for="r-photos">How many photos or menu items? <span class="hint">e.g. menu items</span></label><output id="o-photos" for="r-photos">3 to 4</output></div>
+        <input type="range" id="r-photos" name="photos_quantity" min="0" max="4" step="1" value="1" aria-valuetext="3 to 4 photos or menu items" aria-describedby="photos-hint">
+        <span id="photos-hint" class="sr-only">For example, the number of menu items.</span>
+        <div class="ticks" aria-hidden="true"><span>1-2</span><span>3-4</span><span>5-6</span><span>7-8</span><span>8+</span></div>
+      </div>
+      <div class="qty" id="qty-website" hidden>
+        <div class="range-head"><label for="r-website">How many website pages?</label><output id="o-website" for="r-website">2 to 3</output></div>
+        <input type="range" id="r-website" name="website_pages" min="0" max="3" step="1" value="1" aria-valuetext="2 to 3 pages">
+        <div class="ticks ticks-4" aria-hidden="true"><span>1</span><span>2-3</span><span>4-6</span><span>7+</span></div>
+      </div>
+
+      <div class="qty">
+        <div class="range-head"><label for="r-budget">Budget</label><output id="o-budget" for="r-budget">$650</output></div>
+        <input type="range" id="r-budget" name="budget" min="0" max="6" step="1" value="2" aria-valuetext="$650">
+        <div class="ticks ticks-7" aria-hidden="true"><span>$300</span><span>$500</span><span>$650</span><span>$1,000</span><span>$1,500</span><span>$2,500</span><span>$5,000+</span></div>
+      </div>
+
       <div class="row">
-        <label>Business name<input name="business" required autocomplete="organization"></label>
-        <label>Your name<input name="name" required autocomplete="name"></label>
+        <div class="field"><label for="f-timeline">Timeline</label>
+          <select id="f-timeline" name="timeline"><option>ASAP</option><option>This month</option><option>1-3 months</option><option>Just exploring</option></select></div>
+        <div class="field"><label for="f-city">City</label><input id="f-city" name="city" autocomplete="address-level2" placeholder="Napa, Vacaville, Walnut Creek..."></div>
       </div>
       <div class="row">
-        <label>City<input name="city" placeholder="Napa, Vacaville, Walnut Creek..."></label>
-        <label>Instagram handle<input name="ig" placeholder="@yourbusiness"></label>
+        <div class="field"><label for="f-name">Name <span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" required aria-required="true" autocomplete="name" aria-describedby="err-name"><p class="err" id="err-name" hidden>Please enter your name.</p></div>
+        <div class="field"><label for="f-email">Email <span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" required aria-required="true" autocomplete="email" inputmode="email" aria-describedby="err-email"><p class="err" id="err-email" hidden>Please enter a valid email address.</p></div>
       </div>
-      <label>Package
-        <select name="pkg"><option>Starter Reel ($650)</option><option>Essentials ($1,500/mo)</option><option>Growth ($2,400/mo)</option><option>Signature Stay ($1,600 or $2,800)</option><option>Not sure yet</option></select>
-      </label>
-      <label>What should people feel when they watch?<textarea name="msg" rows="3" placeholder="Signature dishes, the room, an event, a launch..."></textarea></label>
-      <button class="btn" type="submit">Send inquiry by email</button>
-      <p class="form-note">Opens your email app with everything filled in. Prefer Instagram? <a href="https://ig.me/m/crenshawvisuals" target="_blank" rel="noopener">DM @crenshawvisuals</a>.</p>
+      <div class="field"><label for="f-biz">Business name or Instagram handle <span class="req" aria-hidden="true">*</span></label><input id="f-biz" name="business_or_instagram" required aria-required="true" autocomplete="organization" placeholder="Your business or @yourhandle" aria-describedby="err-biz"><p class="err" id="err-biz" hidden>Please enter your business name or Instagram handle.</p></div>
+      <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="3" placeholder="Signature dishes, the room, an event, a launch..."></textarea></div>
+
+      <div class="field attach" id="attach">
+        <label for="f-files">Attach logos, brand files or references (optional)</label>
+        <input type="file" id="f-files" name="attachment" multiple accept="image/*,.pdf,.ai,.eps,.svg,.zip,application/pdf,application/zip,application/postscript,image/svg+xml" aria-describedby="files-hint files-status">
+        <p class="hint" id="files-hint">Images, PDF, AI, EPS, SVG or ZIP. Up to 10 MB total. You can also drag files here.</p>
+        <ul class="file-list" id="file-list" aria-label="Selected files"></ul>
+        <p class="err" id="files-err" hidden>Your files are over 10 MB total. Please remove a file or send large files by email.</p>
+        <p class="sr-only" id="files-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <button class="btn" type="submit">Send inquiry</button>
+      <p class="form-note">Your inquiry goes straight to crenshawvisuals@gmail.com. Prefer Instagram? <a href="https://ig.me/m/crenshawvisuals" target="_blank" rel="noopener">DM @crenshawvisuals</a>.</p>
     </form>
     <div class="direct">
       <a href="mailto:crenshawvisuals@gmail.com?subject=Reel%20inquiry">crenshawvisuals@gmail.com</a>
@@ -270,7 +403,7 @@
   <p class="foot-big">Crenshaw Visuals</p>
   <div class="foot-row">
     <p>Cinematic Reels for independent businesses. Solano · Napa · East Bay · Sacramento.</p>
-    <p><a href="mailto:crenshawvisuals@gmail.com">Email</a> · <a href="https://www.instagram.com/crenshawvisuals/" target="_blank" rel="noopener">Instagram</a> · <a href="#top">Back to top</a></p>
+    <p><a href="mailto:crenshawvisuals@gmail.com">Email</a> · <a href="https://www.instagram.com/crenshawvisuals/" target="_blank" rel="noopener">Instagram</a> · <a href="#top">Back to top</a> · <a href="accessibility.html">Accessibility</a></p>
     <p>© <span id="yr">2026</span> Crenshaw Visuals. Est. 2017.</p>
   </div>
 </footer>
@@ -282,5 +415,6 @@
 </dialog>
 
 <script src="app.js" defer></script>
+<script src="a11y.js" defer></script>
 </body>
 </html>

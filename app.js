@@ -1,5 +1,9 @@
 (() => {
-  const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RM_PREF = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STOP = () => RM_PREF || document.documentElement.classList.contains('a11y-stop');
+  let RM = STOP();
+  const userPaused = new WeakSet();   // videos paused by the visitor or by Stop Animations
+  const syncToggle = (btn, paused) => { if (!btn) return; btn.dataset.state = paused ? 'paused' : 'playing'; const base = btn.dataset.label || btn.getAttribute('aria-label').replace(/^(Pause|Play) /, ''); btn.dataset.label = base; btn.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + base); const t = btn.querySelector('.vt-text'); if (t) t.textContent = (paused ? 'Play' : 'Pause') + (t.textContent.includes('previews') ? ' previews' : ''); };
   const FINE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -13,79 +17,98 @@
   addEventListener('scroll', onNav, { passive: true }); onNav();
   $('#yr').textContent = new Date().getFullYear();
 
-  /* LENS TEXT ON A CIRCLE */
-  const lt = $('.lens-text');
-  if (lt) {
-    const txt = lt.textContent.repeat(2); lt.textContent = '';
-    [...txt].forEach((ch, i, arr) => { const s = document.createElement('span'); s.textContent = ch; s.style.transform = 'rotate(' + (i * 360 / arr.length) + 'deg)'; lt.appendChild(s); });
+  /* HERO: full-bleed montage video (phone 9:16, desktop 16:9) */
+  const hv = $('.hero-video');
+  if (hv) {
+    const wide = matchMedia('(min-width: 900px)');
+    const pick = () => {
+      const d = wide.matches;
+      hv.poster = d ? 'media/hero/hero-desktop.jpg' : 'media/hero/hero-phone.jpg';
+      const want = d ? 'media/hero/hero-desktop.mp4' : 'media/hero/hero-phone.mp4';
+      if (hv.getAttribute('src') !== want) { hv.setAttribute('src', want); hv.load(); }
+      hv.muted = true; hv.defaultMuted = true; hv.setAttribute('muted', '');
+      if (!STOP() && !userPaused.has(hv)) hv.play().catch(() => {});
+    };
+    const hbtn = $('.hero-toggle');
+    if (hbtn) hbtn.addEventListener('click', () => { if (hv.paused) { userPaused.delete(hv); hv.play().catch(() => {}); } else { userPaused.add(hv); hv.pause(); } syncToggle(hbtn, hv.paused); });
+    hv.addEventListener('play', () => syncToggle(hbtn, false)); hv.addEventListener('pause', () => syncToggle(hbtn, true));
+    if (RM) { hv.removeAttribute('autoplay'); hv.pause(); pick(); hv.pause(); syncToggle(hbtn, true); }
+    else {
+      pick();
+      wide.addEventListener ? wide.addEventListener('change', pick) : wide.addListener(pick);
+      // iOS Low Power Mode blocks autoplay: start on first touch or scroll
+      const kick = () => { if (hv.paused && !STOP() && !userPaused.has(hv)) hv.play().catch(() => {}); };
+      ['touchstart', 'scroll', 'click'].forEach(ev => addEventListener(ev, kick, { passive: true, once: true }));
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+      if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) kick(); else hv.pause(); }), { threshold: .05 }).observe(hv);
+    }
   }
 
-  /* HERO: scroll-scrubbed "through the lens" sequence */
-  const hero = $('#hero');
-  const FRAMES = window.CV_FRAMES || 92;
-  const src = i => 'media/seq/f' + String(i + 1).padStart(3, '0') + '.jpg';
-  if (RM) {
-    hero.classList.add('static');
-    $('.hero-fallback').style.setProperty('--clip', 'none');
-    hero.style.setProperty('--clip', 'none');
-    $('.lens').style.display = 'none';
-  } else {
-    const canvas = $('.hero-canvas'), ctx = canvas.getContext('2d');
-    const imgs = new Array(FRAMES); let loaded = 0, current = -1;
-    const load = (i, tries = 2) => new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { imgs[i] = im; loaded++; res(); }; im.onerror = () => tries > 0 ? setTimeout(() => load(i, tries - 1).then(res), 700) : res(); im.src = src(i); });
-    // first frame now, then keyframes, then the rest
-    load(0).then(() => { draw(0, true, 0); const order = []; for (let s = 8; s >= 1; s = s >> 1) for (let i = 0; i < FRAMES; i += s) if (!order.includes(i)) order.push(i); let k = 0; const next = () => { if (k >= order.length) return; const batch = order.slice(k, k + 6); k += 6; Promise.all(batch.map(load)).then(() => { tick(); next(); }); }; next(); });
-    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * d; canvas.height = innerHeight * d; current = -1; tick(); };
-    function nearest(i) { if (imgs[i]) return imgs[i]; for (let o = 1; o < FRAMES; o++) { if (imgs[i - o]) return imgs[i - o]; if (imgs[i + o]) return imgs[i + o]; } return null; }
-    let lastS = -1;
-    function draw(i, force, s) {
-      if (s === undefined) s = lastS < 0 ? 0 : lastS;
-      const im = nearest(i); if (!im || (i === current && s === lastS && !force)) return; current = i; lastS = s;
-      const cw = canvas.width, ch = canvas.height, r = Math.max(cw / im.width, ch / im.height);
-      const w0 = im.width * r, h0 = im.height * r, x0 = (cw - w0) / 2, y0 = (ch - h0) / 2;
-      const ph = Math.min(ch * .78, 720 * (canvas.width / innerWidth)), pw = ph * im.width / im.height;
-      const x1 = (cw - pw) / 2, y1 = (ch - ph) / 2, L = (a, b) => a + (b - a) * s;
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch);
-      ctx.drawImage(im, L(x0, x1), L(y0, y1), L(w0, pw), L(h0, ph));
-    }
-    const lens = $('.lens'), c0 = $('.c0'), cs = [$('.c1'), $('.c2'), $('.c3')], tc = $('.tc');
-    const windows = [[.26, .44], [.47, .65], [.70, .88]];
-    function tick() {
-      const rect = hero.getBoundingClientRect();
-      const total = hero.offsetHeight - innerHeight;
+  /* SHOWCASE: Reel card grows from small to full screen, client names crossfade */
+  const sc = $('#showcase');
+  if (sc) document.documentElement.classList.toggle('rm', RM);
+  if (sc && !RM) {
+    const stage = $('.showcase-stage', sc), card = $('.sc-card', sc);
+    const names = $$('.sc-name', sc), vids = $$('.sc-video', sc), dots = $$('.sc-dots i', sc);
+    const cap = $('.sc-caption', sc);
+    const CAPS = [['Omni San Francisco', 'The stay · Hotel'], ['Hilton Garden Inn', 'Hotel · Fairfield'], ['Fogão Gaúcho', 'Brazilian steakhouse · Vacaville'], ['Mäksē', 'Bananas Foster · Tableside']];
+    let active = -1, loaded = false, visible = false, target = 1, cur = 1, raf = 0, running = false;
+    const loadAll = () => { if (loaded) return; loaded = true; vids.forEach(v => { v.src = v.dataset.src; v.load(); const t = parseFloat(v.dataset.t || '0'); if (t) { v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) {} }, { once: true }); v.addEventListener('seeked', () => {}, { once: true }); } }); };
+    const startClip = v => { const t = parseFloat(v.dataset.t || '0'); if (t && v.readyState >= 1 && (v.currentTime < t - .05 || v.currentTime > t + 12)) { try { v.currentTime = t; } catch (e) {} } v.play().catch(() => {}); };
+    const setActive = i => {
+      if (i === active) return; active = i;
+      vids.forEach((v, k) => { v.classList.toggle('on', k === i); if (k === i) { if (visible && loaded && !STOP() && !userPaused.has(v)) startClip(v); } else if (v.src) v.pause(); });
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+      cap.innerHTML = '<b>' + CAPS[i][0] + '</b><span>' + CAPS[i][1] + '</span>';
+    };
+    const fullScale = () => { const w = card.offsetWidth, h = card.offsetHeight; return Math.max(stage.clientWidth / w, stage.clientHeight / h) * 1.02; };
+    const render = () => {
+      const rect = sc.getBoundingClientRect();
+      const total = sc.offsetHeight - stage.offsetHeight;
       const p = clamp(-rect.top / total);
-      hero.style.setProperty('--p', p.toFixed(4));
-      // frames
-      const f = Math.round(p * (FRAMES - 1));
-      const secs = f / 24; tc.textContent = '00:00:' + String(Math.floor(secs)).padStart(2, '0') + ':' + String(f % 24).padStart(2, '0');
-      // aperture: circle opens, then reshapes into a 9:16 Reel
-      const vmin = Math.min(innerWidth, innerHeight), diag = Math.hypot(innerWidth, innerHeight);
-      const open = ease(seg(p, .06, .40));
-      const shrink = ease(seg(p, .80, .98));
-      draw(f, false, +shrink.toFixed(3));
-      const portrait = innerWidth < innerHeight * .9;
-      const sx = portrait ? 50 : 64, sy = portrait ? 29 : 50;
-      const cx = sx + (50 - sx) * open, cy = sy + (50 - sy) * open;
-      lens.style.left = cx + '%'; lens.style.top = cy + '%';
-      let clip;
-      if (shrink <= 0) { const rad = 0.30 * vmin + open * (diag * .75 - .30 * vmin); clip = 'circle(' + rad.toFixed(1) + 'px at ' + cx.toFixed(2) + '% ' + cy.toFixed(2) + '%)'; }
-      else {
-        const ph = Math.min(innerHeight * .78, 720), pw = ph * 9 / 16;
-        const ty = (innerHeight - ph) / 2, tx = (innerWidth - pw) / 2;
-        clip = 'inset(' + (ty * shrink).toFixed(1) + 'px ' + (tx * shrink).toFixed(1) + 'px ' + (ty * shrink).toFixed(1) + 'px ' + (tx * shrink).toFixed(1) + 'px round ' + (28 * shrink).toFixed(1) + 'px)';
-      }
-      canvas.style.setProperty('--clip', clip);
-      canvas.style.setProperty('--zoom', (1.18 - .18 * open).toFixed(4));
-      hero.style.setProperty('--lens', (1 + open * 5).toFixed(3));
-      hero.style.setProperty('--lensO', (1 - seg(p, .08, .3)).toFixed(3));
-      hero.style.setProperty('--vig', (.95 - .35 * open + .3 * shrink).toFixed(3));
-      // copy
-      const out = seg(p, .02, .12);
-      c0.style.opacity = 1 - out; c0.style.transform = 'translateY(' + (-40 * out) + 'px)'; c0.style.pointerEvents = out > .5 ? 'none' : 'auto';
-      cs.forEach((c, i) => { const [a, b] = windows[i]; const t = seg(p, a, a + .06) * (1 - seg(p, b - .06, b)); c.style.opacity = t; c.style.transform = 'translateY(calc(-40% + ' + ((1 - t) * 30) + 'px))'; });
+      const S = fullScale();
+      target = 1 + (S - 1) * ease(seg(p, 0, .42));
+      // names: four slots across the scroll
+      const slot = clamp((p - .08) / .92) * 4;
+      const idx = Math.min(3, Math.floor(slot));
+      names.forEach((n, k) => {
+        const c = k + .5; const d = slot - (k + .5);
+        let o;
+        if (k === 0) o = 1 - seg(slot, .72, 1.12);
+        else if (k === 3) o = seg(slot, 2.72, 3.12);
+        else o = seg(slot, k - .28, k + .12) * (1 - seg(slot, k + .72, k + 1.12));
+        n.style.opacity = o.toFixed(3);
+        n.style.transform = 'scale(' + (1 + (1 - o) * .06).toFixed(3) + ')';
+      });
+      setActive(idx);
+      sc.style.setProperty('--cap', (0.35 + .65 * ease(seg(p, .2, .42))).toFixed(3));
+    };
+    const loop = () => {
+      cur += (target - cur) * .16;
+      if (Math.abs(target - cur) < .0008) cur = target;
+      card.style.setProperty('--s', cur.toFixed(4));
+      card.style.borderRadius = (22 * clamp(1 - (cur - 1) / Math.max(.001, fullScale() - 1)) ).toFixed(1) + 'px';
+      if (cur !== target && running) raf = requestAnimationFrame(loop); else { raf = 0; }
+    };
+    const kickLoop = () => { if (!raf && running) raf = requestAnimationFrame(loop); };
+    const onScroll = () => { render(); kickLoop(); };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => { render(); kickLoop(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) loadAll(); }), { rootMargin: '120% 0px' }).observe(sc);
+      new IntersectionObserver(es => es.forEach(e => {
+        visible = e.isIntersecting; running = visible;
+        if (visible) { render(); kickLoop(); const v = vids[Math.max(0, active)]; if (loaded && v && !STOP() && !userPaused.has(v)) startClip(v); }
+        else vids.forEach(v => { if (v.src) v.pause(); });
+      }), { threshold: 0 }).observe(sc);
+    } else { loadAll(); visible = true; running = true; }
+    setActive(0); render(); cur = target; card.style.setProperty('--s', cur.toFixed(4));
+    const sbtn = $('.sc-toggle', sc);
+    if (sbtn) {
+      sbtn.addEventListener('click', () => { const v = vids[Math.max(0, active)]; if (!v) return; if (v.paused) { userPaused.delete(v); startClip(v); syncToggle(sbtn, false); } else { userPaused.add(v); v.pause(); syncToggle(sbtn, true); } });
+      vids.forEach(v => { v.addEventListener('play', () => { if (v.classList.contains('on')) syncToggle(sbtn, false); }); v.addEventListener('pause', () => { if (v.classList.contains('on') && userPaused.has(v)) syncToggle(sbtn, true); }); });
     }
-    let raf = 0; const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; tick(); }); };
-    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', size); size();
+    document.addEventListener('cv:a11y', e => { if (e.detail && e.detail.stop) { vids.forEach(v => v.pause()); } else if (!RM && visible) { const v = vids[Math.max(0, active)]; if (v && !userPaused.has(v)) startClip(v); } });
   }
 
   /* REELS */
@@ -98,14 +121,14 @@
     { v: 'r5', t: 'Omni San Francisco', s: 'Holiday season · Hotel' },
     { v: 'r7', t: 'Omni San Francisco', s: 'In-room dining' },
     { v: 'r9', t: 'Omni San Francisco', s: 'Grand interiors' },
-    { v: 'r4', t: 'After Dark', s: 'Lifestyle editorial' }
+    { v: 'r4', t: 'Maria Marron', s: 'Managed Talent · Crenshaw Visuals Management' }
   ];
   const grid = $('#reels');
   REELS.forEach(r => {
     const el = document.createElement('button');
     el.className = 'reel reveal' + (r.feature ? ' reel-feature' : '');
-    el.setAttribute('aria-label', 'Play ' + r.t + ' Reel with sound');
-    el.innerHTML = '<video muted playsinline loop preload="none" poster="media/posters/' + r.v + '.jpg" data-src="media/reels/' + r.v + '.mp4"></video><span class="reel-play" aria-hidden="true">▶</span><span class="reel-meta"><b>' + r.t + '</b><span>' + r.s + '</span></span>';
+    
+    el.innerHTML = '<video muted playsinline loop preload="none" poster="media/posters/' + r.v + '.jpg" data-src="media/reels/' + r.v + '.mp4"></video><span class="reel-play" aria-hidden="true">▶</span><span class="reel-meta"><b>' + r.t + '</b><span>' + r.s + '</span></span><span class="sr-only">, play Reel with sound</span>';
     el.addEventListener('click', () => openLB(r));
     grid.appendChild(el);
     if (FINE && !RM) {
@@ -115,14 +138,33 @@
   });
 
   /* lazy video: load near view, play in view, pause out of view */
-  const vids = $$('video[data-src]');
+  const vids = $$('video[data-src]:not(.sc-video)');
   const play = v => { if (!v.src) { v.src = v.dataset.src; } const pr = v.play(); if (pr) pr.catch(() => {}); };
+  const inView = new WeakSet();
+  const aboutBtn = $('.about-toggle') || $('.talent-toggle'), bookBtn = $('.book-toggle'), reelsBtn = $('.reels-toggle');
+  const btnFor = v => v.closest('.about-media') ? aboutBtn : v.closest('.talent-media') ? talentBtn : v.closest('.book-bg') ? bookBtn : null;
+  const bindToggle = (btn, getVids) => { if (!btn) return; btn.addEventListener('click', () => { const vs = getVids(); const anyPlaying = vs.some(v => !v.paused); vs.forEach(v => { if (anyPlaying) { userPaused.add(v); v.pause(); } else { userPaused.delete(v); play(v); } }); syncToggle(btn, anyPlaying); }); };
+  bindToggle(aboutBtn, () => [$('video', $('.about-media'))]);
+  const talentBtn = $('.talent-toggle');
+  bindToggle(talentBtn, () => [$('video', $('.talent-media'))]);
+  $$('.talent-media video').forEach(v => { v.addEventListener('play', () => syncToggle(talentBtn, false)); v.addEventListener('pause', () => syncToggle(talentBtn, true)); });
+  bindToggle(bookBtn, () => [$('video', $('.book-bg'))]);
+  bindToggle(reelsBtn, () => $$('.reel video'));
+  $$('video[data-src]').forEach(v => { const b = btnFor(v); if (b) { v.addEventListener('play', () => syncToggle(b, false)); v.addEventListener('pause', () => syncToggle(b, true)); } });
+  document.addEventListener('cv:a11y', e => {
+    const stop = !!(e.detail && e.detail.stop);
+    if (hv) { if (stop) { userPaused.add(hv); hv.pause(); } else { userPaused.delete(hv); if (!RM) hv.play().catch(() => {}); } }
+    $$('video[data-src]').forEach(v => { if (stop) { userPaused.add(v); v.pause(); } else { userPaused.delete(v); if (!RM && inView.has(v)) play(v); } });
+  });
   if (!RM && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) play(v); else if (v.src) v.pause(); }), { threshold: .35 });
+    const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!STOP() && !userPaused.has(v) && !(reelsBtn && reelsBtn.dataset.state === 'paused' && v.closest('.reel'))) play(v); } else if (v.src) v.pause(); }), { threshold: .35 });
     vids.forEach(v => io.observe(v));
+    const ioT = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) inView.add(e.target); else inView.delete(e.target); }), { threshold: .35 });
+    vids.forEach(v => ioT.observe(v));
   } else {
     // reduced motion: posters only, play on hover/focus
-    vids.forEach(v => { const host = v.closest('.reel') || v; host.addEventListener('mouseenter', () => play(v)); host.addEventListener('mouseleave', () => v.pause()); });
+    vids.forEach(v => { const host = v.closest('.reel') || v; host.addEventListener('mouseenter', () => play(v)); host.addEventListener('mouseleave', () => v.pause()); host.addEventListener('focus', () => play(v)); host.addEventListener('blur', () => v.pause()); });
+    [aboutBtn, talentBtn, bookBtn, reelsBtn].forEach(b => syncToggle(b, true));
   }
 
   /* reveal */
@@ -141,17 +183,80 @@
   lb.addEventListener('click', e => { if (e.target === lb) closeLB(); });
   lb.addEventListener('close', () => { lbv.pause(); });
 
-  /* package buttons preselect */
-  $$('[data-pkg]').forEach(a => a.addEventListener('click', () => { const s = $('select[name=pkg]'); [...s.options].forEach((o, i) => { if (o.text.startsWith(a.dataset.pkg)) s.selectedIndex = i; }); }));
 
-  /* inquiry form -> mailto */
-  $('#inquiry').addEventListener('submit', e => {
-    e.preventDefault(); const f = e.target; let ok = true;
-    ['business', 'name'].forEach(n => { const i = f.elements[n]; const bad = !i.value.trim(); i.classList.toggle('invalid', bad); if (bad) ok = false; });
-    if (!ok) { f.querySelector('.invalid').focus(); return; }
-    const v = n => f.elements[n].value.trim();
-    const subject = 'Reel inquiry: ' + v('business') + (v('city') ? ' (' + v('city') + ')' : '');
-    const body = ['Business: ' + v('business'), 'Name: ' + v('name'), 'City: ' + v('city'), 'Instagram: ' + v('ig'), 'Package: ' + v('pkg'), '', v('msg')].join('\n');
-    location.href = 'mailto:crenshawvisuals@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-  });
+  /* INQUIRY FORM: chips, quantity sliders, budget slider, attachments -> FormSubmit */
+  const form = $('#inquiry');
+  if (form) {
+    const STEPS = {
+      reels: [['1 to 2', '1-2'], ['3 to 4', '3-4'], ['5 to 6', '5-6'], ['7 to 8', '7-8'], ['8 or more', '8+']],
+      photos: [['1 to 2', '1-2'], ['3 to 4', '3-4'], ['5 to 6', '5-6'], ['7 to 8', '7-8'], ['8 or more', '8+']],
+      website: [['1', '1'], ['2 to 3', '2-3'], ['4 to 6', '4-6'], ['7 or more', '7+']]
+    };
+    const UNIT = { reels: ' Reels', photos: ' photos or menu items', website: ' pages' };
+    const BUDGET = [['$300', 300], ['$500', 500], ['$650', 650], ['$1,000', 1000], ['$1,500', 1500], ['$2,500', 2500], ['$5,000 or more', 5000]];
+    const ALLOWED = ['suisun city', 'suisun', 'fairfield', 'vacaville', 'dixon', 'benicia', 'rio vista', 'davis', 'winters', 'napa', 'concord', 'walnut creek', 'san ramon', 'danville', 'pleasanton', 'sacramento', 'west sacramento', 'elk grove', 'roseville', 'folsom', 'woodland', 'livermore', 'dublin', 'lafayette', 'orinda', 'moraga', 'pleasant hill', 'clayton', 'martinez', 'rocklin', 'lincoln', 'granite bay', 'el dorado hills'];
+    const chips = $$('input[data-chip]', form);
+    const syncChips = () => chips.forEach(c => { const q = $('#qty-' + c.dataset.chip); if (q) { q.hidden = !c.checked; const r = $('input', q); r.disabled = !c.checked; } });
+    chips.forEach(c => c.addEventListener('change', syncChips)); syncChips();
+    const syncQty = k => { const r = $('#r-' + k); const [txt, short] = STEPS[k][+r.value]; r.setAttribute('aria-valuetext', txt + UNIT[k]); $('#o-' + k).textContent = short; };
+    ['reels', 'photos', 'website'].forEach(k => { const r = $('#r-' + k); r.addEventListener('input', () => syncQty(k)); syncQty(k); });
+    const rb = $('#r-budget');
+    const syncBudget = () => { const [txt, n] = BUDGET[+rb.value]; rb.setAttribute('aria-valuetext', txt); $('#o-budget').textContent = txt.replace(' or more', '+'); $('#budget_flag').value = n < 650 ? 'under_floor' : ''; };
+    rb.addEventListener('input', syncBudget); syncBudget();
+    const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const syncCity = () => { const c = norm($('#f-city').value); $('#service_area').value = !c ? '' : (ALLOWED.some(a => c === a || c.split(' ca')[0].trim() === a || new RegExp('(^| )' + a + '( |$)').test(c)) ? 'in' : 'check'); };
+    $('#f-city').addEventListener('input', syncCity);
+
+    /* presets from CTAs */
+    const PRESET = { 'Talent booking': 'talent', 'Website design': 'website', 'Starter Reel': 'reels', 'Essentials': 'reels', 'Growth': 'reels', 'Signature Stay': 'reels' };
+    $$('[data-pkg]').forEach(a => a.addEventListener('click', () => { const k = PRESET[a.dataset.pkg]; const c = chips.find(x => x.dataset.chip === k); if (c && !c.checked) { c.checked = true; syncChips(); } }));
+
+    /* attachments */
+    const fi = $('#f-files'), list = $('#file-list'), ferr = $('#files-err'), fstat = $('#files-status'), zone = $('#attach');
+    let files = [];
+    const fmt = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+    const commit = () => { const dt = new DataTransfer(); files.forEach(f => dt.items.add(f)); fi.files = dt.files; };
+    const render = () => {
+      list.innerHTML = '';
+      files.forEach((f, i) => { const li = document.createElement('li'); const nm = document.createElement('span'); nm.textContent = f.name + ' (' + fmt(f.size) + ')'; const b = document.createElement('button'); b.type = 'button'; b.className = 'file-remove'; b.setAttribute('aria-label', 'Remove ' + f.name); b.textContent = 'Remove'; b.addEventListener('click', () => { files.splice(i, 1); commit(); render(); fstat.textContent = f.name + ' removed'; const nx = $$('.file-remove', list)[Math.min(i, files.length - 1)]; (nx || fi).focus(); }); li.append(nm, b); list.appendChild(li); });
+      const total = files.reduce((a, f) => a + f.size, 0); const over = total > 10 * 1048576; ferr.hidden = !over; fi.setAttribute('aria-invalid', over ? 'true' : 'false');
+      return !over;
+    };
+    const addFiles = fl => { [...fl].forEach(f => { if (!files.some(x => x.name === f.name && x.size === f.size)) files.push(f); }); commit(); render(); fstat.textContent = files.length + (files.length === 1 ? ' file selected' : ' files selected'); };
+    fi.addEventListener('change', () => { const picked = [...fi.files].filter(f => !files.includes(f)); const fresh = [...fi.files]; files = []; addFiles(fresh.length ? fresh : picked); });
+    ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('drag'); }));
+    zone.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+    /* validation */
+    const checks = [
+      ['name', i => !!i.value.trim()],
+      ['email', i => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim())],
+      ['business_or_instagram', i => !!i.value.trim()]
+    ];
+    const errId = { name: 'err-name', email: 'err-email', business_or_instagram: 'err-biz' };
+    const label = { name: 'your name', email: 'a valid email address', business_or_instagram: 'your business name or Instagram handle' };
+    const setErr = (n, bad) => { const i = form.elements[n]; i.classList.toggle('invalid', bad); i.setAttribute('aria-invalid', bad ? 'true' : 'false'); $('#' + errId[n]).hidden = !bad; };
+    checks.forEach(([n]) => form.elements[n].addEventListener('input', () => { if (checks.find(c => c[0] === n)[1](form.elements[n])) setErr(n, false); }));
+    form.addEventListener('submit', e => {
+      const bad = [];
+      checks.forEach(([n, ok]) => { const good = ok(form.elements[n]); setErr(n, !good); if (!good) bad.push(n); });
+      const filesOk = render();
+      const box = $('#form-errors');
+      if (bad.length || !filesOk) {
+        e.preventDefault();
+        const msgs = bad.map(n => label[n]); if (!filesOk) msgs.push('attachments under 10 MB total');
+        box.hidden = false; box.textContent = 'Please check: ' + msgs.join(', ') + '.';
+        (bad.length ? form.elements[bad[0]] : fi).focus();
+        return;
+      }
+      box.hidden = true;
+      syncCity(); syncBudget();
+      // send readable slider values
+      ['reels', 'photos', 'website'].forEach(k => { const r = $('#r-' + k); if (!r.disabled) r.dataset.keep = r.value; });
+      rb.dataset.keep = rb.value; rb.type = 'hidden'; rb.value = BUDGET[+rb.dataset.keep][0];
+      ['reels', 'photos', 'website'].forEach(k => { const r = $('#r-' + k); r.type = 'hidden'; r.value = STEPS[k][+r.dataset.keep][1]; });
+      const btn = $('button[type=submit]', form); btn.disabled = true; btn.textContent = 'Sending...';
+    });
+  }
 })();
