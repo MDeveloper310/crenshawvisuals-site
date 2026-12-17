@@ -116,10 +116,12 @@
     panel.hidden = true; overlay.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('a11y-open');
+    if (btn.offsetParent === null) { var fb = document.querySelector('#inquiry input, #inquiry select, #inquiry button'); if (fb) fb.focus(); return; }
     (lastFocus && lastFocus.focus ? lastFocus : btn).focus();
     if (document.activeElement !== btn) btn.focus();
   }
   btn.addEventListener('click', function () { panel.hidden ? open() : close(); });
+  [].forEach.call(document.querySelectorAll('[data-a11y-open]'), function (b) { b.addEventListener('click', function () { open(); }); });
   closeBtn.addEventListener('click', close);
   overlay.addEventListener('click', close);
   document.addEventListener('keydown', function (e) {
@@ -140,4 +142,10 @@
   mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 
   apply();
+
+  // never cover the inquiry form: move the button (and panel) to the top-left while the booking section is on screen
+  var book = document.getElementById('book');
+  if (book && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es.forEach(function (e) { document.body.classList.toggle('form-in-view', e.isIntersecting); }); }, { threshold: 0 }).observe(book);
+  }
 })();

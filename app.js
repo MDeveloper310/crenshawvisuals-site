@@ -1,4 +1,12 @@
 (() => {
+  /* posters: only the hero poster loads up front; others load when within ~1.5 screens */
+  const posterVids = [...document.querySelectorAll('video[data-poster]')];
+  const setPoster = v => { if (!v.poster && v.dataset.poster) v.poster = v.dataset.poster; };
+  if ('IntersectionObserver' in window) {
+    const pio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setPoster(e.target); pio.unobserve(e.target); } }), { rootMargin: '150% 0px' });
+    posterVids.forEach(v => pio.observe(v));
+  } else posterVids.forEach(setPoster);
+
   const RM_PREF = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STOP = () => RM_PREF || document.documentElement.classList.contains('a11y-stop');
   let RM = STOP();
@@ -23,7 +31,7 @@
     const wide = matchMedia('(min-width: 900px)');
     const pick = () => {
       const d = wide.matches;
-      hv.poster = d ? 'media/hero/hero-desktop.jpg' : 'media/hero/hero-phone.jpg';
+      hv.poster = d ? 'media/hero/hero-desktop.webp' : 'media/hero/hero-phone.webp';
       const want = d ? 'media/hero/hero-desktop.mp4' : 'media/hero/hero-phone.mp4';
       if (hv.getAttribute('src') !== want) { hv.setAttribute('src', want); hv.load(); }
       hv.muted = true; hv.defaultMuted = true; hv.setAttribute('muted', '');
@@ -52,27 +60,30 @@
     const names = $$('.sc-name', sc), vids = $$('.sc-video', sc), dots = $$('.sc-dots i', sc);
     const cap = $('.sc-caption', sc);
     const CAPS = [['Omni San Francisco', 'The stay · Hotel'], ['Hilton Garden Inn', 'Hotel · Fairfield'], ['Fogão Gaúcho', 'Brazilian steakhouse · Vacaville'], ['Mäksē', 'Bananas Foster · Tableside']];
-    let active = -1, loaded = false, visible = false, target = 1, cur = 1, raf = 0, running = false;
-    const loadAll = () => { if (loaded) return; loaded = true; vids.forEach(v => { v.src = v.dataset.src; v.load(); const t = parseFloat(v.dataset.t || '0'); if (t) { v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) {} }, { once: true }); v.addEventListener('seeked', () => {}, { once: true }); } }); };
-    const startClip = v => { const t = parseFloat(v.dataset.t || '0'); if (t && v.readyState >= 1 && (v.currentTime < t - .05 || v.currentTime > t + 12)) { try { v.currentTime = t; } catch (e) {} } v.play().catch(() => {}); };
+    let active = -1, visible = false, target = 1, cur = 1, raf = 0, running = false, queued = false;
+    let scTop = 0, total = 1, S = 2;
+    const measure = () => {
+      const r = sc.getBoundingClientRect();
+      scTop = r.top + scrollY;
+      total = Math.max(1, sc.offsetHeight - stage.offsetHeight);
+      const w = card.offsetWidth, h = card.offsetHeight;
+      S = Math.max(stage.clientWidth / w, stage.clientHeight / h) * 1.02;
+    };
+    const loadClip = v => { if (!v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'auto'; v.load(); } };
+    const startClip = v => { loadClip(v); v.play().catch(() => {}); };
     const setActive = i => {
       if (i === active) return; active = i;
-      vids.forEach((v, k) => { v.classList.toggle('on', k === i); if (k === i) { if (visible && loaded && !STOP() && !userPaused.has(v)) startClip(v); } else if (v.src) v.pause(); });
+      vids.forEach((v, k) => { v.classList.toggle('on', k === i); if (k === i) { if (visible && !STOP() && !userPaused.has(v)) startClip(v); } else if (v.getAttribute('src')) v.pause(); });
+      if (vids[i + 1] && visible) loadClip(vids[i + 1]);
       dots.forEach((d, k) => d.classList.toggle('on', k === i));
       cap.innerHTML = '<b>' + CAPS[i][0] + '</b><span>' + CAPS[i][1] + '</span>';
     };
-    const fullScale = () => { const w = card.offsetWidth, h = card.offsetHeight; return Math.max(stage.clientWidth / w, stage.clientHeight / h) * 1.02; };
-    const render = () => {
-      const rect = sc.getBoundingClientRect();
-      const total = sc.offsetHeight - stage.offsetHeight;
-      const p = clamp(-rect.top / total);
-      const S = fullScale();
+    const compute = () => {
+      const p = clamp((scrollY - scTop) / total);
       target = 1 + (S - 1) * ease(seg(p, 0, .42));
-      // names: four slots across the scroll
       const slot = clamp((p - .08) / .92) * 4;
       const idx = Math.min(3, Math.floor(slot));
       names.forEach((n, k) => {
-        const c = k + .5; const d = slot - (k + .5);
         let o;
         if (k === 0) o = 1 - seg(slot, .72, 1.12);
         else if (k === 3) o = seg(slot, 2.72, 3.12);
@@ -84,25 +95,26 @@
       sc.style.setProperty('--cap', (0.35 + .65 * ease(seg(p, .2, .42))).toFixed(3));
     };
     const loop = () => {
+      raf = 0;
+      if (queued) { queued = false; compute(); }
       cur += (target - cur) * .16;
       if (Math.abs(target - cur) < .0008) cur = target;
       card.style.setProperty('--s', cur.toFixed(4));
-      card.style.borderRadius = (22 * clamp(1 - (cur - 1) / Math.max(.001, fullScale() - 1)) ).toFixed(1) + 'px';
-      if (cur !== target && running) raf = requestAnimationFrame(loop); else { raf = 0; }
+      if ((cur !== target || queued) && running) raf = requestAnimationFrame(loop);
     };
-    const kickLoop = () => { if (!raf && running) raf = requestAnimationFrame(loop); };
-    const onScroll = () => { render(); kickLoop(); };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', () => { render(); kickLoop(); });
+    const request = () => { queued = true; if (!raf && running) raf = requestAnimationFrame(loop); };
+    addEventListener('scroll', request, { passive: true });
+    addEventListener('resize', () => { measure(); request(); }, { passive: true });
+    addEventListener('load', () => { measure(); request(); }, { passive: true });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) loadAll(); }), { rootMargin: '120% 0px' }).observe(sc);
       new IntersectionObserver(es => es.forEach(e => {
         visible = e.isIntersecting; running = visible;
-        if (visible) { render(); kickLoop(); const v = vids[Math.max(0, active)]; if (loaded && v && !STOP() && !userPaused.has(v)) startClip(v); }
-        else vids.forEach(v => { if (v.src) v.pause(); });
+        if (visible) { measure(); queued = true; if (!raf) raf = requestAnimationFrame(loop); const v = vids[Math.max(0, active)]; if (v && !STOP() && !userPaused.has(v)) startClip(v); }
+        else vids.forEach(v => { if (v.getAttribute('src')) v.pause(); });
       }), { threshold: 0 }).observe(sc);
-    } else { loadAll(); visible = true; running = true; }
-    setActive(0); render(); cur = target; card.style.setProperty('--s', cur.toFixed(4));
+      new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) loadClip(vids[0]); }), { rootMargin: '100% 0px' }).observe(sc);
+    } else { visible = true; running = true; }
+    measure(); setActive(0); compute(); cur = target; card.style.setProperty('--s', cur.toFixed(4));
     const sbtn = $('.sc-toggle', sc);
     if (sbtn) {
       sbtn.addEventListener('click', () => { const v = vids[Math.max(0, active)]; if (!v) return; if (v.paused) { userPaused.delete(v); startClip(v); syncToggle(sbtn, false); } else { userPaused.add(v); v.pause(); syncToggle(sbtn, true); } });
@@ -128,7 +140,7 @@
     const el = document.createElement('button');
     el.className = 'reel reveal' + (r.feature ? ' reel-feature' : '');
     
-    el.innerHTML = '<video muted playsinline loop preload="none" poster="media/posters/' + r.v + '.jpg" data-src="media/reels/' + r.v + '.mp4"></video><span class="reel-play" aria-hidden="true">▶</span><span class="reel-meta"><b>' + r.t + '</b><span>' + r.s + '</span></span><span class="sr-only">, play Reel with sound</span>';
+    el.innerHTML = '<video muted playsinline loop preload="none" data-poster="media/posters/' + r.v + '.webp" data-src="media/preview/' + r.v + '.mp4"></video><span class="reel-play" aria-hidden="true">▶</span><span class="reel-meta"><b>' + r.t + '</b><span>' + r.s + '</span></span><span class="sr-only">, play Reel with sound</span>';
     el.addEventListener('click', () => openLB(r));
     grid.appendChild(el);
     if (FINE && !RM) {
@@ -139,7 +151,7 @@
 
   /* lazy video: load near view, play in view, pause out of view */
   const vids = $$('video[data-src]:not(.sc-video)');
-  const play = v => { if (!v.src) { v.src = v.dataset.src; } const pr = v.play(); if (pr) pr.catch(() => {}); };
+  const play = v => { if (!v.getAttribute('src')) { v.src = v.dataset.src; } const pr = v.play(); if (pr) pr.catch(() => {}); };
   const inView = new WeakSet();
   const aboutBtn = $('.about-toggle') || $('.talent-toggle'), bookBtn = $('.book-toggle'), reelsBtn = $('.reels-toggle');
   const btnFor = v => v.closest('.about-media') ? aboutBtn : v.closest('.talent-media') ? talentBtn : v.closest('.book-bg') ? bookBtn : null;
@@ -175,9 +187,13 @@
     rv.forEach((el, i) => { el.style.transitionDelay = ((i % 4) * 70) + 'ms'; io2.observe(el); });
   }
 
+  /* reduced-motion grid: show looping clips only if motion is allowed by the widget later; keep posters under reduced motion */
+  const gridVids = $$('video[data-rm-grid]');
+
+
   /* lightbox */
   const lb = $('#lightbox'), lbv = $('video', lb), cap = $('.lb-cap', lb);
-  function openLB(r) { vids.forEach(v => v.pause()); lbv.src = 'media/reels/' + r.v + '.mp4'; lbv.poster = 'media/posters/' + r.v + '.jpg'; lbv.muted = false; cap.textContent = r.t + ' · ' + r.s; if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); lbv.play().catch(() => {}); }
+  function openLB(r) { vids.forEach(v => v.pause()); lbv.src = 'media/reels/' + r.v + '.mp4'; lbv.poster = 'media/posters/' + r.v + '.webp'; lbv.muted = false; cap.textContent = r.t + ' · ' + r.s; if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); lbv.play().catch(() => {}); }
   function closeLB() { lbv.pause(); lbv.removeAttribute('src'); lbv.load(); lb.close ? lb.close() : lb.removeAttribute('open'); }
   $('.lb-close').addEventListener('click', closeLB);
   lb.addEventListener('click', e => { if (e.target === lb) closeLB(); });
@@ -208,7 +224,7 @@
     $('#f-city').addEventListener('input', syncCity);
 
     /* presets from CTAs */
-    const PRESET = { 'Talent booking': 'talent', 'Website design': 'website', 'Starter Reel': 'reels', 'Essentials': 'reels', 'Growth': 'reels', 'Signature Stay': 'reels' };
+    const PRESET = { 'Talent booking': 'talent', 'Website design': 'website', 'Reels': 'reels' };
     $$('[data-pkg]').forEach(a => a.addEventListener('click', () => { const k = PRESET[a.dataset.pkg]; const c = chips.find(x => x.dataset.chip === k); if (c && !c.checked) { c.checked = true; syncChips(); } }));
 
     /* attachments */

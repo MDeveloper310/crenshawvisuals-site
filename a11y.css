@@ -1,5 +1,8 @@
 /* Accessibility tools (native) */
-.a11y-btn{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:120;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--accent-btn,#d9381c);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px -8px rgba(0,0,0,.8);padding:0}
+.a11y-btn{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:120;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--accent-btn,#d9381c);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px -8px rgba(0,0,0,.8);padding:0}
+.a11y-btn svg{width:24px;height:24px}
+body.form-in-view .a11y-btn{display:none}
+
 .a11y-btn:hover{transform:scale(1.05)}
 .a11y-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:121}
 .a11y-panel{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(78px,calc(env(safe-area-inset-bottom) + 74px));z-index:122;width:min(340px,calc(100vw - 24px));max-height:min(72vh,72svh,620px);display:flex;flex-direction:column;background:#121010;color:var(--ink);border:1px solid rgba(244,239,232,.22);border-radius:18px;box-shadow:0 30px 80px -20px #000;overflow:hidden;font-family:var(--sans)}
